@@ -1,0 +1,1 @@
+{ "desc": "本仓库为虚构 mock 项目", "rules": [{ "action": "allow", "page": "*" }] }

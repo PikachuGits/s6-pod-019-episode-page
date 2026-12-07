@@ -1,0 +1,17 @@
+[2026-12-07T05:07:39.291Z] connected ws://127.0.0.1:9421
+[2026-12-07T05:07:40.219Z] PASS 打开节目页
+[2026-12-07T05:07:40.219Z] PASS 长介绍被判定为可折叠
+[2026-12-07T05:07:40.219Z] PASS 默认折叠（超过 8 行）
+[2026-12-07T05:07:40.298Z] screenshot 01-normal-collapsed.png
+[2026-12-07T05:07:40.710Z] PASS 点击「展开」后显示全文
+[2026-12-07T05:07:40.752Z] screenshot 02-normal-expanded.png
+[2026-12-07T05:07:41.681Z] PASS 合作内容显示披露条
+[2026-12-07T05:07:41.722Z] screenshot 03-sponsored-disclosure.png
+[2026-12-07T05:07:42.649Z] PASS mock 404 显示「节目已下线」
+[2026-12-07T05:07:42.679Z] screenshot 04-offline.png
+[2026-12-07T05:07:44.815Z] PASS 播放器进入播放态
+[2026-12-07T05:07:44.815Z] PASS 从第 3 章 start_sec=420 开始播放（当前 421.0s）
+[2026-12-07T05:07:44.815Z] PASS 第 3 章高亮（activeChapterIndex=2）
+[2026-12-07T05:07:45.365Z] screenshot 05-chapter-3-highlight.png
+[2026-12-07T05:07:45.367Z] PASS 分享路径含 slug 与 from=share：/pages/podcast/episode?slug=founder-ep-014&from=share
+[2026-12-07T05:07:45.367Z] share.title=把老厂房做成会员空间：一位操盘手的三年复盘

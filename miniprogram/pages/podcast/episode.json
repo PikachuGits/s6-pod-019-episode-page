@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "节目详情",
+  "usingComponents": {
+    "guest-card": "/components/guest-card/guest-card",
+    "referral-button": "/components/referral-button/referral-button",
+    "related-list": "/components/related-list/related-list"
+  }
+}

@@ -1,0 +1,99 @@
+<view wx:if="{{loading}}" class="state">
+  <text class="state-text">加载中…</text>
+</view>
+
+<view wx:elif="{{offline}}" class="state offline" id="offline-page">
+  <view class="offline-badge">404</view>
+  <text class="offline-title">节目已下线</text>
+  <text class="offline-desc">该节目可能已下架或链接已失效。</text>
+  <button class="offline-btn" size="mini" bindtap="onBackHome">返回首页</button>
+</view>
+
+<view wx:else class="page">
+  <view class="hero" id="hero">
+    <image class="cover" src="{{episode.cover_url}}" mode="aspectFill" />
+    <view class="hero-meta">
+      <text class="column">{{episode.column}}</text>
+      <text class="title" id="episode-title">{{episode.title}}</text>
+      <view class="meta-row">
+        <text class="meta">{{episode.published_at}}</text>
+        <text class="dot">·</text>
+        <text class="meta">时长 {{durationText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{disclosureVisible}}" class="disclosure" id="disclosure-bar">
+    <text class="disclosure-text">{{episode.sponsor_disclosure}}</text>
+  </view>
+
+  <view class="player" id="player">
+    <button class="play-btn" id="main-play" bindtap="onMainPlay">
+      <text class="play-icon">{{playing ? '❚❚' : '▶'}}</text>
+      <text class="play-label">{{playing ? '暂停' : (isCurrentEpisode ? '继续播放' : '播放')}}</text>
+    </button>
+    <view class="progress-wrap" wx:if="{{episode.play.type !== 'external_embed'}}">
+      <view class="progress-bar">
+        <view class="progress-inner" style="width: {{progress}}%"></view>
+      </view>
+      <view class="progress-time">
+        <text id="current-time">{{currentTimeText}}</text>
+        <text>{{durationText}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{episode.play.type === 'external_embed'}}" class="embed-tip" id="embed-tip">
+    <text>本节目为外部托管，点击播放会复制收听链接</text>
+  </view>
+
+  <view class="section" id="intro-section">
+    <text class="section-title">节目介绍</text>
+    <view class="intro {{introCollapsed ? 'collapsed' : ''}}">
+      <view id="intro-body" class="intro-body">
+        <rich-text nodes="{{episode.intro_nodes}}"></rich-text>
+      </view>
+    </view>
+    <view wx:if="{{introExpandable}}" class="intro-toggle" id="intro-toggle" bindtap="onToggleIntro">
+      <text>{{introCollapsed ? '展开' : '收起'}}</text>
+    </view>
+  </view>
+
+  <view class="section" id="chapter-section">
+    <text class="section-title">章节</text>
+    <view class="chapters">
+      <view
+        wx:for="{{episode.chapters}}"
+        wx:key="start_sec"
+        class="chapter {{activeChapterIndex === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        id="chapter-{{index}}"
+        bindtap="onChapterTap"
+      >
+        <text class="chapter-time">{{item.start_text}}</text>
+        <text class="chapter-title">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+
+  <guest-card guest="{{episode.guest}}" />
+
+  <referral-button cta="{{episode.referral.cta}}" bind:referral="onReferral" />
+
+  <related-list items="{{episode.related}}" bind:open="onRelatedTap" />
+
+  <view class="section" id="other-platforms">
+    <text class="section-title">在其他平台收听</text>
+    <view class="platforms">
+      <view
+        wx:for="{{episode.other_platforms}}"
+        wx:key="name"
+        class="platform"
+        data-url="{{item.url}}"
+        bindtap="onCopyPlatform"
+      >
+        <text class="platform-name">{{item.name}}</text>
+        <text class="platform-copy">复制链接</text>
+      </view>
+    </view>
+  </view>
+</view>

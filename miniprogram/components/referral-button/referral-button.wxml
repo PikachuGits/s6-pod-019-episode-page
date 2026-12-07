@@ -1,0 +1,1 @@
+<button class="cta" id="referral-button" bindtap="onTap">{{cta}}</button>

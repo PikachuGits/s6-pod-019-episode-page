@@ -1,0 +1,13 @@
+{
+  "name": "s6-pod-019-episode-page",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClawHunt #2649 S6-POD-019 小程序节目页（mock）",
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.js",
+    "e2e": "node e2e/capture.js"
+  },
+  "devDependencies": {
+    "miniprogram-automator": "^0.12.1"
+  }
+}

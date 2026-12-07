@@ -1,0 +1,8 @@
+<view class="card" id="related-list">
+  <text class="label">相关推荐</text>
+  <view wx:for="{{items}}" wx:key="slug" class="row" data-slug="{{item.slug}}" bindtap="onTap">
+    <view class="thumb"></view>
+    <text class="row-title">{{item.title}}</text>
+  </view>
+  <view wx:if="{{items.length === 0}}" class="empty">暂无推荐</view>
+</view>

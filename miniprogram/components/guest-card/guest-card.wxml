@@ -1,0 +1,10 @@
+<view class="card" id="guest-card" bindtap="onTap">
+  <text class="label">本期嘉宾</text>
+  <view class="body">
+    <view class="avatar">{{guest.name ? guest.name[0] : '嘉'}}</view>
+    <view class="info">
+      <text class="name">{{guest.name}}</text>
+      <text class="desc">{{guest.title}} · {{guest.org}}</text>
+    </view>
+  </view>
+</view>
