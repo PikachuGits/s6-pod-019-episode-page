@@ -19,10 +19,10 @@
 | 展开 | 点击后 `introCollapsed=false` | `02-normal-expanded.png` |
 | 合作内容 | `disclosureVisible=true` 显示披露条 | `03-sponsored-disclosure.png` |
 | 404 | `offline=true` 显示「节目已下线」 | `04-offline.png` |
-| 第 3 章 | 从 `start_sec=420` 播放、`activeChapterIndex=2` 高亮 | `05-chapter-3-highlight.png` |
+| 第 3 章 | 从 `start_sec=420` 播放、`activeChapterIndex=2` 高亮 | `05-chapter-3-highlight.png`、`chapter-3-playback.mp4` |
 | 分享 | 路径为 `/pages/podcast/episode?slug=founder-ep-014&from=share` | 日志 |
 
 ## 限制
 
 - 截图来自开发者工具渲染，非真机；播放进度为模拟时钟（mock 无音频文件），接入真实音频后需把 `_tick` 换成 `onTimeUpdate` 复验。
-- 未交付录屏：本机 devtools 在 `touristappid` 下连续 `captureScreenshot` 返回同一缓存帧（20 帧 MD5 一致），无法产出真实连续画面；不伪造视频。AC1 以运行期断言（`currentTimeSeconds≈420`、`activeChapterIndex=2`）+ 高亮截图 + 可复现脚本交付。
+- 录屏说明：`chapter-3-playback.mp4` 为 macOS `screencapture -v` 屏幕录制后裁剪到手机屏幕区域（12s，含点第 3 章 → 07:00 起播 → 章节高亮 → 时间推进）。devtools 的 `captureScreenshot` 接口连续调用会返回同一缓存帧，故静态截图只用于单帧状态。
