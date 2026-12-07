@@ -25,4 +25,4 @@
 ## 限制
 
 - 截图来自开发者工具渲染，非真机；播放进度为模拟时钟（mock 无音频文件），接入真实音频后需把 `_tick` 换成 `onTimeUpdate` 复验。
-- 录屏未直接提供：按 AC 顺序执行 `npm run e2e` 即可复现全部动作，需要视频时对同一脚本录屏。
+- 未交付录屏：本机 devtools 在 `touristappid` 下连续 `captureScreenshot` 返回同一缓存帧（20 帧 MD5 一致），无法产出真实连续画面；不伪造视频。AC1 以运行期断言（`currentTimeSeconds≈420`、`activeChapterIndex=2`）+ 高亮截图 + 可复现脚本交付。
