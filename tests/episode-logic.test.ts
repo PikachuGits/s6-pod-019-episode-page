@@ -67,24 +67,41 @@ test('isOffline：空、404、offline 均判定为下线', () => {
   assert.equal(logic.isOffline({ slug: 'x', title: 'y' } as unknown as EpisodeResponse), false);
 });
 
-test('sanitizeRichText：剥掉标签与属性，只保留纯文本节点', () => {
+test('sanitizeRichText：保留白名单标签结构，剥掉属性与未授权标签', () => {
   const nodes: RichTextNode[] = [
     { type: 'text', text: '正常文本' },
     {
       type: 'element',
+      tagName: 'p',
+      attrs: { style: 'color:red', onclick: 'steal()' },
+      children: [{ type: 'text', text: '段落' }],
+    },
+    {
+      type: 'element',
       tagName: 'img',
       attrs: { src: 'https://example.invalid/x.png', onerror: 'alert(1)' },
-      children: [{ type: 'text', text: '子节点' }],
+      children: [{ type: 'text', text: '未授权标签只留子节点' }],
     },
     '<b>粗体</b>标签',
   ];
   assert.deepEqual(logic.sanitizeRichText(nodes), [
     { type: 'text', text: '正常文本' },
-    { type: 'text', text: '子节点' },
+    { type: 'element', tagName: 'p', children: [{ type: 'text', text: '段落' }] },
+    { type: 'text', text: '未授权标签只留子节点' },
     { type: 'text', text: '粗体标签' },
   ]);
   assert.deepEqual(logic.sanitizeRichText(null), []);
   assert.deepEqual(logic.sanitizeRichText([]), []);
+});
+
+test('setPlatformHostAllowlist：白名单可运行时覆盖，非法值被清洗', () => {
+  assert.deepEqual(logic.getPlatformHostAllowlist(), ['example.invalid']);
+  logic.setPlatformHostAllowlist([' Xiaoyuzhou.example ', '', 'Apple.Example']);
+  assert.deepEqual(logic.getPlatformHostAllowlist(), ['xiaoyuzhou.example', 'apple.example']);
+  assert.equal(logic.isAllowedClipboardUrl('https://xiaoyuzhou.example/ep'), true);
+  assert.equal(logic.isAllowedClipboardUrl('https://example.invalid/ep'), false);
+  logic.setPlatformHostAllowlist(['example.invalid']);
+  assert.equal(logic.isAllowedClipboardUrl('https://example.invalid/ep'), true);
 });
 
 test('isAllowedClipboardUrl：只接受 https 与白名单主机', () => {

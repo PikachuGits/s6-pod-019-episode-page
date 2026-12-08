@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PLATFORM_HOST_ALLOWLIST = exports.INTRO_COLLAPSE_LINES = void 0;
+exports.RICH_TEXT_ALLOWED_TAGS = exports.INTRO_COLLAPSE_LINES = void 0;
+exports.setPlatformHostAllowlist = setPlatformHostAllowlist;
+exports.getPlatformHostAllowlist = getPlatformHostAllowlist;
 exports.nodesToText = nodesToText;
 exports.sanitizeRichText = sanitizeRichText;
 exports.estimateLines = estimateLines;
@@ -12,10 +14,24 @@ exports.formatTime = formatTime;
 exports.isAllowedClipboardUrl = isAllowedClipboardUrl;
 exports.isOffline = isOffline;
 exports.INTRO_COLLAPSE_LINES = 8;
-/** 节目介绍只接受纯文本节点，真实接口若返回 HTML 节点也在此收口。 */
+/** rich-text 只放行这些结构性标签，其余标签与其属性一律丢弃。 */
+exports.RICH_TEXT_ALLOWED_TAGS = ['p', 'br', 'strong', 'em', 'span', 'div'];
 const SCRIPT_OR_TAG = /<[^>]*>/g;
-/** 其他平台链接的主机白名单（mock 用 example.invalid；接入真实平台时按后台配置替换）。 */
-exports.PLATFORM_HOST_ALLOWLIST = ['example.invalid'];
+/**
+ * 其他平台链接的主机白名单。
+ * 默认值只服务 mock；真实环境在 app.onLaunch 拉到后台配置后调用 setPlatformHostAllowlist 覆盖，
+ * 不把业务配置写死在页面里。
+ */
+let platformHosts = ['example.invalid'];
+function setPlatformHostAllowlist(hosts) {
+    const next = (Array.isArray(hosts) ? hosts : [])
+        .map((item) => String(item || '').trim().toLowerCase())
+        .filter((item) => item.length > 0);
+    platformHosts = next.length > 0 ? next : [];
+}
+function getPlatformHostAllowlist() {
+    return platformHosts.slice();
+}
 /** rich-text nodes -> 纯文本，便于估算行数与无障碍朗读。 */
 function nodesToText(nodes) {
     if (!Array.isArray(nodes))
@@ -39,8 +55,8 @@ function nodesToText(nodes) {
  * 未知节点与其属性一律丢弃，避免接口数据里混入标签造成注入。
  */
 function sanitizeRichText(nodes) {
-    const out = [];
-    const walk = (list) => {
+    const clean = (list) => {
+        const out = [];
         for (const node of list) {
             if (node == null)
                 continue;
@@ -52,13 +68,18 @@ function sanitizeRichText(nodes) {
                 out.push({ type: 'text', text: node.text.replace(SCRIPT_OR_TAG, '') });
                 continue;
             }
-            if (Array.isArray(node.children))
-                walk(node.children);
+            const children = Array.isArray(node.children) ? clean(node.children) : [];
+            // 只保留白名单标签的结构，属性（含 on* 事件、style、src）全部丢掉。
+            const tag = String(node.tagName || '').toLowerCase();
+            if (exports.RICH_TEXT_ALLOWED_TAGS.indexOf(tag) >= 0) {
+                out.push({ type: 'element', tagName: tag, children });
+                continue;
+            }
+            out.push(...children);
         }
+        return out;
     };
-    if (Array.isArray(nodes))
-        walk(nodes);
-    return out;
+    return Array.isArray(nodes) ? clean(nodes) : [];
 }
 /** 估算文本行数：CJK 按 1 个字符宽，ASCII 按 0.55 个字符宽。 */
 function estimateLines(text, charsPerLine) {
@@ -133,7 +154,7 @@ function formatTime(seconds) {
  * 复制链接前的校验：必须是 https，且主机在白名单内。
  * 小程序不能拉起外部 App，这里只写剪贴板；白名单防止把任意链接塞进剪贴板。
  */
-function isAllowedClipboardUrl(url, allowedHosts = exports.PLATFORM_HOST_ALLOWLIST) {
+function isAllowedClipboardUrl(url, allowedHosts = platformHosts) {
     const value = String(url || '').trim();
     const matched = /^https:\/\/([^/?#]+)/i.exec(value);
     if (!matched)

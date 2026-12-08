@@ -37,6 +37,6 @@
 git clone <repo> /tmp/bb && cd /tmp/bb
 npm ci
 npm run typecheck        # 0 error
-npm test                 # 15 passed
+npm test                 # 16 passed
 npm run build && git status   # 重建产物后无差异，说明提交的 .js 就是 tsc 输出
 ```

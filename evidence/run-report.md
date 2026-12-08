@@ -11,8 +11,8 @@
 
 ## 单测（node:test）
 
-命令：`npm test`（`tsx --test tests/*.test.ts`）　结果：**15 passed**（完整输出 `unit-test-output.txt`）
-覆盖：行数估算与 8 行折叠边界、章节定位、分享路径、时间格式化、进度夹取、播放器状态机（play/seek/toggle/subscribe）、rich-text 消毒、复制链接主机白名单。
+命令：`npm test`（`tsx --test tests/*.test.ts`）　结果：**16 passed**（完整输出 `unit-test-output.txt`）
+覆盖：行数估算与 8 行折叠边界、章节定位、分享路径、时间格式化、进度夹取、播放器状态机（play/seek/toggle/subscribe）、rich-text 消毒（结构标签白名单）、复制链接主机白名单（运行时配置）。
 
 ## 端到端取证（automator）
 

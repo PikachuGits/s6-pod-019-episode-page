@@ -17,7 +17,7 @@ miniprogram/                 小程序根目录（devtools 直接打开仓库根
   utils/episode-logic.ts     纯逻辑（行数估算、折叠判定、章节定位、分享路径）
   types/models.ts            接口数据契约（Episode / Chapter / PlayInfo / OfflineResponse ...）
   miniprogram_npm/           TDesign 构建产物（等价于开发者工具「构建 npm」的输出，已随仓库提交）
-tests/                       Node 单测（node:test，15 条，.ts）
+tests/                       Node 单测（node:test，16 条，.ts）
 e2e/capture.ts               开发者工具自动化取证脚本（miniprogram-automator）
 evidence/                    截图、断言日志、单测输出与运行报告
 docs/ui-optimization.md      本轮界面与组件结构优化记录（问题 → 根因 → 实现 → 验证）
@@ -31,7 +31,7 @@ docs/ui-optimization.md      本轮界面与组件结构优化记录（问题 �
 npm install
 npm run build            # tsc -p tsconfig.build.json：miniprogram/**/*.ts -> 同名 .js
 npm run typecheck        # tsc -p tsconfig.json --noEmit：miniprogram / tests / e2e 全量类型检查（0 error）
-npm test                 # 15 条单测：折叠判定、章节定位、分享路径、播放器状态机、rich-text 消毒、链接白名单
+npm test                 # 16 条单测：折叠判定、章节定位、分享路径、播放器状态机、rich-text 消毒、链接白名单
 npm run sync:tdesign     # 可选：等价于开发者工具「构建 npm」，重建 miniprogram_npm
 ```
 
@@ -89,8 +89,8 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 - **对接点**：`services/api.ts` 的 `fetchEpisode(slug)` 换成 `wx.request GET /api/mini/podcast/episodes/{slug}`，返回体结构不变；404 时接口返回 HTTP 404 或 `{status:404}`。依赖 S3-MINI（会员小程序 v1）的全局播放器时，把 `utils/player.ts` 替换为其导出即可。
 - **数据**：全部为虚构数据（人名、机构、链接均为 `example.invalid`），不含真实个人信息或客户名称。
 - **无第三方 SDK**：只引入 TDesign 小程序组件库（腾讯开源，本地 npm 产物），不发起任何跨境数据请求。
-- **rich-text 消毒**：`sanitizeRichText` 只保留纯文本节点、剥掉标签与全部属性，未知节点（含图片、带事件属性的节点）直接丢弃，接口回传 HTML 也不会注入。
-- **复制链接白名单**：`isAllowedClipboardUrl` 只放行 https 且主机在白名单（`PLATFORM_HOST_ALLOWLIST`，mock 为 `example.invalid`）的链接，其余只提示、不写剪贴板；页面不做 `navigateTo` 外链，避免跳转外部来源。
+- **rich-text 消毒**：`sanitizeRichText` 只放行 `p/br/strong/em/span/div` 等结构标签，标签上的属性（`style`、`src`、`on*`）一律剥离，未授权标签（如 `img`）只保留其子文本，接口回传 HTML 也不会注入。
+- **复制链接白名单**：`isAllowedClipboardUrl` 只放行 https 且主机在白名单内的链接，其余只提示「链接不可用」、不写剪贴板；白名单不写死在代码里，`app.onLaunch` 从运行时配置（缓存键 `platform_hosts`，真实环境由后台下发）读取，mock 默认 `example.invalid`。页面不做外链跳转，不引入 navigator/location 能力。
 
 ## 已知限制
 

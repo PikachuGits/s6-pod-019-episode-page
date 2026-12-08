@@ -6,11 +6,28 @@ import type { Chapter, EpisodeResponse, OfflineResponse, RichTextNode } from '..
 
 export const INTRO_COLLAPSE_LINES = 8;
 
-/** 节目介绍只接受纯文本节点，真实接口若返回 HTML 节点也在此收口。 */
+/** rich-text 只放行这些结构性标签，其余标签与其属性一律丢弃。 */
+export const RICH_TEXT_ALLOWED_TAGS: string[] = ['p', 'br', 'strong', 'em', 'span', 'div'];
+
 const SCRIPT_OR_TAG = /<[^>]*>/g;
 
-/** 其他平台链接的主机白名单（mock 用 example.invalid；接入真实平台时按后台配置替换）。 */
-export const PLATFORM_HOST_ALLOWLIST: string[] = ['example.invalid'];
+/**
+ * 其他平台链接的主机白名单。
+ * 默认值只服务 mock；真实环境在 app.onLaunch 拉到后台配置后调用 setPlatformHostAllowlist 覆盖，
+ * 不把业务配置写死在页面里。
+ */
+let platformHosts: string[] = ['example.invalid'];
+
+export function setPlatformHostAllowlist(hosts: string[]): void {
+  const next = (Array.isArray(hosts) ? hosts : [])
+    .map((item) => String(item || '').trim().toLowerCase())
+    .filter((item) => item.length > 0);
+  platformHosts = next.length > 0 ? next : [];
+}
+
+export function getPlatformHostAllowlist(): string[] {
+  return platformHosts.slice();
+}
 
 export interface CollapseOptions {
   /** 真实渲染高度（px）。 */
@@ -40,8 +57,8 @@ export function nodesToText(nodes?: RichTextNode[] | null): string {
  * 未知节点与其属性一律丢弃，避免接口数据里混入标签造成注入。
  */
 export function sanitizeRichText(nodes?: RichTextNode[] | null): RichTextNode[] {
-  const out: RichTextNode[] = [];
-  const walk = (list: RichTextNode[]): void => {
+  const clean = (list: RichTextNode[]): RichTextNode[] => {
+    const out: RichTextNode[] = [];
     for (const node of list) {
       if (node == null) continue;
       if (typeof node === 'string') {
@@ -52,11 +69,18 @@ export function sanitizeRichText(nodes?: RichTextNode[] | null): RichTextNode[] 
         out.push({ type: 'text', text: node.text.replace(SCRIPT_OR_TAG, '') });
         continue;
       }
-      if (Array.isArray(node.children)) walk(node.children);
+      const children = Array.isArray(node.children) ? clean(node.children) : [];
+      // 只保留白名单标签的结构，属性（含 on* 事件、style、src）全部丢掉。
+      const tag = String(node.tagName || '').toLowerCase();
+      if (RICH_TEXT_ALLOWED_TAGS.indexOf(tag) >= 0) {
+        out.push({ type: 'element', tagName: tag, children });
+        continue;
+      }
+      out.push(...children);
     }
+    return out;
   };
-  if (Array.isArray(nodes)) walk(nodes);
-  return out;
+  return Array.isArray(nodes) ? clean(nodes) : [];
 }
 
 /** 估算文本行数：CJK 按 1 个字符宽，ASCII 按 0.55 个字符宽。 */
@@ -133,7 +157,7 @@ export function formatTime(seconds: number): string {
  * 复制链接前的校验：必须是 https，且主机在白名单内。
  * 小程序不能拉起外部 App，这里只写剪贴板；白名单防止把任意链接塞进剪贴板。
  */
-export function isAllowedClipboardUrl(url: string, allowedHosts: string[] = PLATFORM_HOST_ALLOWLIST): boolean {
+export function isAllowedClipboardUrl(url: string, allowedHosts: string[] = platformHosts): boolean {
   const value = String(url || '').trim();
   const matched = /^https:\/\/([^/?#]+)/i.exec(value);
   if (!matched) return false;
