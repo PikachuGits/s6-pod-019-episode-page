@@ -43,8 +43,8 @@ interface EpisodePageMethods {
   onBackHome(): void;
   /** 播放器订阅句柄，仅页面实例内部使用。 */
   _unsubscribe?: (() => void) | null;
-  /** 上一次渲染的整秒数，用于把 250ms tick 节流到每秒一次。 */
-  _lastRenderSecond?: number;
+  /** 上一次渲染的状态键（slug + 整秒 + 播放态），用于把 250ms tick 节流到每秒一次。 */
+  _lastRenderKey?: string;
 }
 
 Page<EpisodePageData, EpisodePageMethods>({
@@ -70,7 +70,7 @@ Page<EpisodePageData, EpisodePageMethods>({
     const slug = (options && options.slug) || '';
     const from = (options && options.from) || '';
     this.setData({ slug, from });
-    this._lastRenderSecond = -1;
+    this._lastRenderKey = '';
     this.load(slug);
   },
 
@@ -104,6 +104,8 @@ Page<EpisodePageData, EpisodePageMethods>({
       return;
     }
     const episode: Episode = payload;
+    // 接口节点先消毒再进 rich-text，避免真实接口回传标签/属性造成注入。
+    episode.intro_nodes = logic.sanitizeRichText(episode.intro_nodes);
     const text = logic.nodesToText(episode.intro_nodes);
     const lines = logic.estimateLines(text, CHARS_PER_LINE);
     episode.chapters = (episode.chapters || []).map((chapter) => ({
@@ -148,6 +150,10 @@ Page<EpisodePageData, EpisodePageMethods>({
     const episode = this.data.episode;
     if (!episode) return;
     if (episode.play && episode.play.type === 'external_embed') {
+      if (!logic.isAllowedClipboardUrl(episode.play.url)) {
+        wx.showToast({ title: '链接不可用', icon: 'none' });
+        return;
+      }
       wx.setClipboardData({
         data: episode.play.url,
         success: () => wx.showToast({ title: '链接已复制，请在浏览器打开', icon: 'none' }),
@@ -177,6 +183,11 @@ Page<EpisodePageData, EpisodePageMethods>({
   onCopyPlatform(e) {
     const url = e.detail && e.detail.url;
     if (!url) return;
+    // 只复制 https 且主机在白名单内的平台链接，其他一律不落剪贴板。
+    if (!logic.isAllowedClipboardUrl(url)) {
+      wx.showToast({ title: '链接不可用', icon: 'none' });
+      return;
+    }
     wx.setClipboardData({
       data: url,
       success: () => wx.showToast({ title: '链接已复制', icon: 'none' }),
@@ -201,9 +212,10 @@ Page<EpisodePageData, EpisodePageMethods>({
   syncPlayer(state) {
     const episode = this.data.episode;
     const isCurrent = !!episode && state.slug === episode.slug;
-    const second = Math.floor(state.currentTime);
-    if (isCurrent && second === this._lastRenderSecond) return;
-    this._lastRenderSecond = second;
+    // 节流键必须含播放态：seek 与暂停常落在同一秒内，只比秒数会把暂停态吞掉。
+    const key = `${state.slug}|${Math.floor(state.currentTime)}|${state.playing}`;
+    if (isCurrent && key === this._lastRenderKey) return;
+    this._lastRenderKey = key;
     this.setData({
       isCurrentEpisode: isCurrent,
       playing: isCurrent && state.playing,

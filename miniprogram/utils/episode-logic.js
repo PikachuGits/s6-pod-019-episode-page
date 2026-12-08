@@ -1,15 +1,21 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.INTRO_COLLAPSE_LINES = void 0;
+exports.PLATFORM_HOST_ALLOWLIST = exports.INTRO_COLLAPSE_LINES = void 0;
 exports.nodesToText = nodesToText;
+exports.sanitizeRichText = sanitizeRichText;
 exports.estimateLines = estimateLines;
 exports.shouldCollapse = shouldCollapse;
 exports.buildSharePath = buildSharePath;
 exports.resolveChapterIndex = resolveChapterIndex;
 exports.progressPercent = progressPercent;
 exports.formatTime = formatTime;
+exports.isAllowedClipboardUrl = isAllowedClipboardUrl;
 exports.isOffline = isOffline;
 exports.INTRO_COLLAPSE_LINES = 8;
+/** 节目介绍只接受纯文本节点，真实接口若返回 HTML 节点也在此收口。 */
+const SCRIPT_OR_TAG = /<[^>]*>/g;
+/** 其他平台链接的主机白名单（mock 用 example.invalid；接入真实平台时按后台配置替换）。 */
+exports.PLATFORM_HOST_ALLOWLIST = ['example.invalid'];
 /** rich-text nodes -> 纯文本，便于估算行数与无障碍朗读。 */
 function nodesToText(nodes) {
     if (!Array.isArray(nodes))
@@ -27,6 +33,32 @@ function nodesToText(nodes) {
         return '';
     })
         .join('');
+}
+/**
+ * rich-text 入参消毒：只保留 text 节点（含字符串简写），剥掉标签与全部属性，
+ * 未知节点与其属性一律丢弃，避免接口数据里混入标签造成注入。
+ */
+function sanitizeRichText(nodes) {
+    const out = [];
+    const walk = (list) => {
+        for (const node of list) {
+            if (node == null)
+                continue;
+            if (typeof node === 'string') {
+                out.push({ type: 'text', text: node.replace(SCRIPT_OR_TAG, '') });
+                continue;
+            }
+            if (node.type === 'text' && typeof node.text === 'string') {
+                out.push({ type: 'text', text: node.text.replace(SCRIPT_OR_TAG, '') });
+                continue;
+            }
+            if (Array.isArray(node.children))
+                walk(node.children);
+        }
+    };
+    if (Array.isArray(nodes))
+        walk(nodes);
+    return out;
 }
 /** 估算文本行数：CJK 按 1 个字符宽，ASCII 按 0.55 个字符宽。 */
 function estimateLines(text, charsPerLine) {
@@ -96,6 +128,18 @@ function formatTime(seconds) {
     const s = total % 60;
     const pad = (n) => String(n).padStart(2, '0');
     return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+/**
+ * 复制链接前的校验：必须是 https，且主机在白名单内。
+ * 小程序不能拉起外部 App，这里只写剪贴板；白名单防止把任意链接塞进剪贴板。
+ */
+function isAllowedClipboardUrl(url, allowedHosts = exports.PLATFORM_HOST_ALLOWLIST) {
+    const value = String(url || '').trim();
+    const matched = /^https:\/\/([^/?#]+)/i.exec(value);
+    if (!matched)
+        return false;
+    const host = matched[1].toLowerCase().split(':')[0];
+    return allowedHosts.some((item) => item.toLowerCase() === host);
 }
 /** 404 判定：接口返回空或 status=404 视为已下线（返回 true 时收窄为下线结构）。 */
 function isOffline(payload) {

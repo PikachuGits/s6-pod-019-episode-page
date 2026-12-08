@@ -6,6 +6,12 @@ import type { Chapter, EpisodeResponse, OfflineResponse, RichTextNode } from '..
 
 export const INTRO_COLLAPSE_LINES = 8;
 
+/** 节目介绍只接受纯文本节点，真实接口若返回 HTML 节点也在此收口。 */
+const SCRIPT_OR_TAG = /<[^>]*>/g;
+
+/** 其他平台链接的主机白名单（mock 用 example.invalid；接入真实平台时按后台配置替换）。 */
+export const PLATFORM_HOST_ALLOWLIST: string[] = ['example.invalid'];
+
 export interface CollapseOptions {
   /** 真实渲染高度（px）。 */
   measuredHeight?: number;
@@ -27,6 +33,30 @@ export function nodesToText(nodes?: RichTextNode[] | null): string {
       return '';
     })
     .join('');
+}
+
+/**
+ * rich-text 入参消毒：只保留 text 节点（含字符串简写），剥掉标签与全部属性，
+ * 未知节点与其属性一律丢弃，避免接口数据里混入标签造成注入。
+ */
+export function sanitizeRichText(nodes?: RichTextNode[] | null): RichTextNode[] {
+  const out: RichTextNode[] = [];
+  const walk = (list: RichTextNode[]): void => {
+    for (const node of list) {
+      if (node == null) continue;
+      if (typeof node === 'string') {
+        out.push({ type: 'text', text: node.replace(SCRIPT_OR_TAG, '') });
+        continue;
+      }
+      if (node.type === 'text' && typeof node.text === 'string') {
+        out.push({ type: 'text', text: node.text.replace(SCRIPT_OR_TAG, '') });
+        continue;
+      }
+      if (Array.isArray(node.children)) walk(node.children);
+    }
+  };
+  if (Array.isArray(nodes)) walk(nodes);
+  return out;
 }
 
 /** 估算文本行数：CJK 按 1 个字符宽，ASCII 按 0.55 个字符宽。 */
@@ -97,6 +127,18 @@ export function formatTime(seconds: number): string {
   const s = total % 60;
   const pad = (n: number): string => String(n).padStart(2, '0');
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+/**
+ * 复制链接前的校验：必须是 https，且主机在白名单内。
+ * 小程序不能拉起外部 App，这里只写剪贴板；白名单防止把任意链接塞进剪贴板。
+ */
+export function isAllowedClipboardUrl(url: string, allowedHosts: string[] = PLATFORM_HOST_ALLOWLIST): boolean {
+  const value = String(url || '').trim();
+  const matched = /^https:\/\/([^/?#]+)/i.exec(value);
+  if (!matched) return false;
+  const host = matched[1].toLowerCase().split(':')[0];
+  return allowedHosts.some((item) => item.toLowerCase() === host);
 }
 
 /** 404 判定：接口返回空或 status=404 视为已下线（返回 true 时收窄为下线结构）。 */

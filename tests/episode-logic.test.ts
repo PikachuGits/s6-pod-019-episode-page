@@ -66,3 +66,33 @@ test('isOffline：空、404、offline 均判定为下线', () => {
   assert.equal(logic.isOffline({ offline: true } as unknown as EpisodeResponse), true);
   assert.equal(logic.isOffline({ slug: 'x', title: 'y' } as unknown as EpisodeResponse), false);
 });
+
+test('sanitizeRichText：剥掉标签与属性，只保留纯文本节点', () => {
+  const nodes: RichTextNode[] = [
+    { type: 'text', text: '正常文本' },
+    {
+      type: 'element',
+      tagName: 'img',
+      attrs: { src: 'https://example.invalid/x.png', onerror: 'alert(1)' },
+      children: [{ type: 'text', text: '子节点' }],
+    },
+    '<b>粗体</b>标签',
+  ];
+  assert.deepEqual(logic.sanitizeRichText(nodes), [
+    { type: 'text', text: '正常文本' },
+    { type: 'text', text: '子节点' },
+    { type: 'text', text: '粗体标签' },
+  ]);
+  assert.deepEqual(logic.sanitizeRichText(null), []);
+  assert.deepEqual(logic.sanitizeRichText([]), []);
+});
+
+test('isAllowedClipboardUrl：只接受 https 与白名单主机', () => {
+  assert.equal(logic.isAllowedClipboardUrl('https://example.invalid/xiaoyuzhou/ep014'), true);
+  assert.equal(logic.isAllowedClipboardUrl('https://EXAMPLE.invalid/x'), true);
+  assert.equal(logic.isAllowedClipboardUrl('http://example.invalid/x'), false);
+  assert.equal(logic.isAllowedClipboardUrl('https://evil.example.com/x'), false);
+  assert.equal(logic.isAllowedClipboardUrl('https://example.invalid.evil.com/x'), false);
+  assert.equal(logic.isAllowedClipboardUrl('javascript:alert(1)'), false);
+  assert.equal(logic.isAllowedClipboardUrl(''), false);
+});

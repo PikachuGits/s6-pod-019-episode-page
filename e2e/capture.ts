@@ -170,7 +170,23 @@ async function pageState(mp: MiniProgram): Promise<PageSnapshot> {
   await sleep(500);
   await shot(mp, '05-chapter-3-highlight.png');
 
-  // 6) TDesign 平台列表：t-cell（标题）+ t-tag（复制链接）的可见证据
+  // 7) 播放中点击主按钮切暂停 / 再点恢复：seek 与暂停可能落在同一秒，视图必须跟着变
+  await mp.evaluate(() => {
+    const page = getCurrentPages().slice(-1)[0] as unknown as { onMainPlay(): void };
+    page.onMainPlay();
+  });
+  await sleep(400);
+  state = await pageState(mp);
+  assert(state.data.playing === false, '播放中点击主按钮切为暂停');
+  await mp.evaluate(() => {
+    const page = getCurrentPages().slice(-1)[0] as unknown as { onMainPlay(): void };
+    page.onMainPlay();
+  });
+  await sleep(400);
+  state = await pageState(mp);
+  assert(state.data.playing === true, '暂停后再点主按钮恢复播放');
+
+  // 8) TDesign 平台列表：t-cell（标题）+ t-tag（复制链接）的可见证据
   await mp.evaluate(() => {
     wx.pageScrollTo({ selector: '#other-platforms', duration: 0 });
   });

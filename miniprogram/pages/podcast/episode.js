@@ -27,7 +27,7 @@ Page({
         const slug = (options && options.slug) || '';
         const from = (options && options.from) || '';
         this.setData({ slug, from });
-        this._lastRenderSecond = -1;
+        this._lastRenderKey = '';
         this.load(slug);
     },
     onShow() {
@@ -56,6 +56,8 @@ Page({
             return;
         }
         const episode = payload;
+        // 接口节点先消毒再进 rich-text，避免真实接口回传标签/属性造成注入。
+        episode.intro_nodes = logic.sanitizeRichText(episode.intro_nodes);
         const text = logic.nodesToText(episode.intro_nodes);
         const lines = logic.estimateLines(text, CHARS_PER_LINE);
         episode.chapters = (episode.chapters || []).map((chapter) => ({
@@ -96,6 +98,10 @@ Page({
         if (!episode)
             return;
         if (episode.play && episode.play.type === 'external_embed') {
+            if (!logic.isAllowedClipboardUrl(episode.play.url)) {
+                wx.showToast({ title: '链接不可用', icon: 'none' });
+                return;
+            }
             wx.setClipboardData({
                 data: episode.play.url,
                 success: () => wx.showToast({ title: '链接已复制，请在浏览器打开', icon: 'none' }),
@@ -127,6 +133,11 @@ Page({
         const url = e.detail && e.detail.url;
         if (!url)
             return;
+        // 只复制 https 且主机在白名单内的平台链接，其他一律不落剪贴板。
+        if (!logic.isAllowedClipboardUrl(url)) {
+            wx.showToast({ title: '链接不可用', icon: 'none' });
+            return;
+        }
         wx.setClipboardData({
             data: url,
             success: () => wx.showToast({ title: '链接已复制', icon: 'none' }),
@@ -148,10 +159,11 @@ Page({
     syncPlayer(state) {
         const episode = this.data.episode;
         const isCurrent = !!episode && state.slug === episode.slug;
-        const second = Math.floor(state.currentTime);
-        if (isCurrent && second === this._lastRenderSecond)
+        // 节流键必须含播放态：seek 与暂停常落在同一秒内，只比秒数会把暂停态吞掉。
+        const key = `${state.slug}|${Math.floor(state.currentTime)}|${state.playing}`;
+        if (isCurrent && key === this._lastRenderKey)
             return;
-        this._lastRenderSecond = second;
+        this._lastRenderKey = key;
         this.setData({
             isCurrentEpisode: isCurrent,
             playing: isCurrent && state.playing,
