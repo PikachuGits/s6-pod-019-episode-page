@@ -203,12 +203,3 @@ page {
   display: inline-block;
 }
 
-.chapter-title {
-  font-size: 28rpx;
-  color: #3f4652;
-}
-
-.chapter-title--active {
-  color: #1f6feb;
-  font-weight: 600;
-}

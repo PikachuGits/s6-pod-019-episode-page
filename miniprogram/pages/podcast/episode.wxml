@@ -68,22 +68,14 @@
     <text class="section-title">章节</text>
     <text class="section-note">共 {{episode.chapters.length}} 章</text>
   </view>
-  <t-cell-group theme="card">
-    <t-cell
-      wx:for="{{episode.chapters}}"
-      wx:key="start_sec"
-      id="chapter-{{index}}"
-      description="{{item.start_text}}"
-      hover="{{true}}"
-      data-index="{{index}}"
-      bindtap="onChapterTap"
-    >
-      <text slot="title" class="chapter-title {{activeChapterIndex === index ? 'chapter-title--active' : ''}}">{{item.title}}</text>
-      <t-tag wx:if="{{activeChapterIndex === index}}" slot="note" theme="primary" variant="light" size="small">正在播放</t-tag>
-    </t-cell>
-  </t-cell-group>
+  <chapter-list
+    id="chapter-list"
+    chapters="{{episode.chapters}}"
+    activeIndex="{{activeChapterIndex}}"
+    bind:select="onChapterSelect"
+  />
 
-  <guest-card guest="{{episode.guest}}" />
+  <guest-card id="guest-card-block" guest="{{episode.guest}}" />
 
   <referral-button cta="{{episode.referral.cta}}" bind:referral="onReferral" />
 
@@ -92,17 +84,9 @@
   <view class="section-title-row" id="other-platforms">
     <text class="section-title">在其他平台收听</text>
   </view>
-  <t-cell-group theme="card">
-    <t-cell
-      wx:for="{{episode.other_platforms}}"
-      wx:key="name"
-      title="{{item.name}}"
-      hover="{{true}}"
-      arrow="{{true}}"
-      data-url="{{item.url}}"
-      bindtap="onCopyPlatform"
-    >
-      <t-tag slot="note" theme="primary" variant="light" size="small">复制链接</t-tag>
-    </t-cell>
-  </t-cell-group>
+  <platform-list
+    id="platform-list"
+    platforms="{{episode.other_platforms}}"
+    bind:copy="onCopyPlatform"
+  />
 </view>

@@ -1,6 +1,6 @@
 # 运行报告 — #2649 S6-POD-019（返修版 v2：TypeScript + TDesign）
 
-- 运行时间：2026-12-08 12:10–12:14（Asia/Shanghai）
+- 运行时间：2026-12-08 12:50–12:52（Asia/Shanghai，含界面/组件优化复测）
 - 环境：macOS · 微信开发者工具 1.06.2504030（`touristappid`）· Node v22.23.4 · tdesign-miniprogram 1.18.0
 - 自动化：`miniprogram-automator` 连接 `ws://127.0.0.1:9420`
 
@@ -16,13 +16,14 @@
 
 ## 端到端取证（automator）
 
-命令：`WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`　结果：**12 条断言全部通过**（`automation-log.txt`，末尾 `ALL ASSERTIONS PASSED`）
+命令：`WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`　结果：**15 条断言全部通过**（`automation-log.txt`，末尾 `ALL ASSERTIONS PASSED`）
 
 | 场景 | 断言 | 截图 |
 |---|---|---|
 | 普通节目 | 长介绍判定可折叠、默认折叠 | `01-normal-collapsed.png` |
 | 展开 | 点击后 `introCollapsed=false` | `02-normal-expanded.png` |
-| 章节列表 | 12 项、时间列格式化为 `mm:ss`（渲染在 TDesign `t-cell` 上） | `05-chapter-3-highlight.png` |
+| 章节列表 | 12 项、时间列格式化为 `mm:ss` | `05-chapter-3-highlight.png` |
+| 可复用组件 | `chapter-list` / `platform-list` / `guest-card` 三个组件均已在页面挂载 | 日志 |
 | 合作内容 | `disclosureVisible=true` 显示披露条 | `03-sponsored-disclosure.png` |
 | 404 | `offline=true` 显示「节目已下线」 | `04-offline.png` |
 | 第 3 章 | 从 `start_sec=420` 播放、`activeChapterIndex=2` 高亮 +「正在播放」标签 | `05-chapter-3-highlight.png` |

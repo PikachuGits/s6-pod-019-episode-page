@@ -11,7 +11,7 @@ miniprogram/                 小程序根目录（devtools 直接打开仓库根
   app.ts / app.wxss          应用入口；app.wxss 引入 TDesign 主题变量
   pages/podcast/episode.ts   本单页面（.ts 源码 + tsc 产出的同名 .js）
   pages/index/index.ts       仅用于进入节目页的索引页
-  components/                guest-card / referral-button / related-list 三个独立组件（均基于 TDesign 元件）
+  components/                chapter-list / platform-list 两个列表组件 + guest-card / referral-button / related-list 三个占位组件
   services/api.ts            mock 接口（fetchEpisode / listEpisodes）
   utils/player.ts            全局播放器服务（单例）
   utils/episode-logic.ts     纯逻辑（行数估算、折叠判定、章节定位、分享路径）
@@ -20,6 +20,7 @@ miniprogram/                 小程序根目录（devtools 直接打开仓库根
 tests/                       Node 单测（node:test，13 条，.ts）
 e2e/capture.ts               开发者工具自动化取证脚本（miniprogram-automator）
 evidence/                    截图、断言日志、单测输出与运行报告
+docs/ui-optimization.md      本轮界面与组件结构优化记录（问题 → 根因 → 实现 → 验证）
 ```
 
 源码是 `.ts`，仓库同时提交 `tsc` 编译产物 `.js`（`npm run build` 可复现），这样开发者工具不需要额外的预编译配置即可直接运行，也便于审核对照源码与产物。
@@ -51,12 +52,14 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 
 | 位置 | TDesign 组件 | 用途 |
 |---|---|---|
-| `pages/podcast/episode.json` | `t-cell` / `t-cell-group` | 章节列表（12 项，`description` 放时间点、`title` slot 渲染章节名并可高亮）、其他平台收听列表（`note` slot 放「复制链接」标签） |
+| `pages/podcast/episode.json` | 不直接声明列表元件 | 章节、平台列表改为下面两个组件，页面只传数据、收事件 |
 | 同上 | `t-button` | 主播放/暂停按钮（`icon` 随播放态切换）、「展开全文 / 收起」文字按钮、404 页「返回首页」 |
 | 同上 | `t-tag` | 栏目标签、「合作内容」披露标签、当前章节「正在播放」标签、平台行「复制链接」标签 |
 | 同上 | `t-loading` | 加载态 |
 | 同上 | `t-empty` | 404「节目已下线」空状态 |
-| `components/guest-card` | `t-cell` + `t-avatar` + `t-tag` | 嘉宾卡占位（头像取姓名首字） |
+| `components/chapter-list` | `t-cell-group` + `t-cell` + `t-tag` | 章节列表（12 项）：`left-icon` 槽放时间点（固定 108rpx 列宽对齐）、`title` 槽放章节名并高亮、`note` 槽放「正在播放」标签；上抛 `select { index }` |
+| `components/platform-list` | `t-cell-group` + `t-cell` + `t-tag` | 其他平台收听：整行可点、右箭头、`note` 槽放「复制链接」标签；上抛 `copy { url }` |
+| `components/guest-card` | `t-cell` + `t-avatar` | 嘉宾卡占位：卡片内「本期嘉宾」小标题 + 头像/姓名/单位 |
 | `components/related-list` | `t-cell-group` + `t-cell`（`image`） | 相关推荐占位 |
 | `components/referral-button` | `t-button` | 「请平台引荐」占位按钮 |
 | `pages/index/index.json` | `t-cell` / `t-cell-group` / `t-tag` | 索引入口列表 |
@@ -65,7 +68,7 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 
 | 验收标准（原文） | 实现 | 可复现验证 | 证据 |
 |---|---|---|---|
-| 1. 点击第 3 章后从该章 `start_sec` 开始播放，且第 3 章高亮（录屏） | `onChapterTap`：同集 `seek(start_sec)`，异集 `play(episode, start_sec)`；`syncPlayer` 每秒按 `resolveChapterIndex` 更新 `activeChapterIndex`，并给该章 `t-cell` 挂「正在播放」`t-tag` | `npm run e2e` 断言 `currentTimeSeconds≈420`、`activeChapterIndex===2`；单测覆盖章节定位 | `evidence/05-chapter-3-highlight.png`、`evidence/automation-log.txt` |
+| 1. 点击第 3 章后从该章 `start_sec` 开始播放，且第 3 章高亮（录屏） | `chapter-list` 组件上抛 `select { index }` → 页面 `onChapterSelect`：同集 `seek(start_sec)`，异集 `play(episode, start_sec)`；`syncPlayer` 每秒按 `resolveChapterIndex` 更新 `activeChapterIndex`，并把该章标题染色、右侧挂「正在播放」`t-tag` | `npm run e2e` 断言 `currentTimeSeconds≈420`、`activeChapterIndex===2`；单测覆盖章节定位 | `evidence/05-chapter-3-highlight.png`、`evidence/automation-log.txt` |
 | 2. 节目介绍超过 8 行时折叠，点「展开」后显示全文（前后截图） | `measureIntro` 先量真实渲染高度，失败时用 `estimateLines` 兜底；`.intro.collapsed` 限制 `max-height: 352rpx`（8×44rpx） | `npm run e2e` 断言默认 `introCollapsed===true`、点击后为 `false`；单测覆盖 8 行边界 | `evidence/01-normal-collapsed.png`、`evidence/02-normal-expanded.png` |
 | 3. mock 返回 404 时显示「节目已下线」页（截图） | `api.fetchEpisode` 对未知 slug 返回 `{status:404}`，页面 `isOffline` 分支渲染 `t-empty` 下线页 | `npm run e2e` 打开 `founder-ep-099` 断言 `offline===true` | `evidence/04-offline.png` |
 | 4. 分享路径包含 slug 与 `from=share`（单元测试） | `onShareAppMessage` 调 `buildSharePath(slug,'share')` | `tests/episode-logic.test.ts` 精确断言字符串；e2e 另做运行期复核 | `evidence/automation-log.txt` |

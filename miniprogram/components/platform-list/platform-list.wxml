@@ -1,0 +1,13 @@
+<t-cell-group theme="card">
+  <t-cell
+    wx:for="{{platforms}}"
+    wx:key="name"
+    title="{{item.name}}"
+    hover="{{true}}"
+    arrow="{{true}}"
+    data-url="{{item.url}}"
+    bindtap="onTap"
+  >
+    <t-tag slot="note" theme="primary" variant="light" size="small">复制链接</t-tag>
+  </t-cell>
+</t-cell-group>

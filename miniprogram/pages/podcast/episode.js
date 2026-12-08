@@ -105,8 +105,8 @@ Page({
         const startAt = this.data.isCurrentEpisode ? this.data.currentTimeSeconds : 0;
         player.toggle(episode, startAt);
     },
-    onChapterTap(e) {
-        const index = Number(e.currentTarget.dataset.index);
+    onChapterSelect(e) {
+        const index = Number(e.detail.index);
         const episode = this.data.episode;
         if (!episode || !episode.chapters || !episode.chapters[index])
             return;
@@ -124,7 +124,7 @@ Page({
         this.setData({ activeChapterIndex: index });
     },
     onCopyPlatform(e) {
-        const url = e.currentTarget.dataset.url;
+        const url = e.detail && e.detail.url;
         if (!url)
             return;
         wx.setClipboardData({

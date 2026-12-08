@@ -116,6 +116,22 @@ async function pageState(mp: MiniProgram): Promise<PageSnapshot> {
   assert(chapters.length === 12, `章节列表共 ${chapters.length} 项（t-cell 列表数据）`);
   assert(chapters[0] === '00:00' && chapters[2] === '07:00', '章节时间列已格式化为 mm:ss');
 
+  // 可复用组件已在页面上挂载（chapter-list / platform-list 内部用 TDesign 列表项）
+  const mounted = (await mp.evaluate(() => {
+    const pages = getCurrentPages();
+    const current = pages[pages.length - 1] as unknown as {
+      selectComponent(selector: string): unknown;
+    };
+    return {
+      chapterList: !!current.selectComponent('#chapter-list'),
+      platformList: !!current.selectComponent('#platform-list'),
+      guestCard: !!current.selectComponent('#guest-card-block'),
+    };
+  })) as { chapterList: boolean; platformList: boolean; guestCard: boolean };
+  assert(mounted.chapterList, 'chapter-list 组件已挂载');
+  assert(mounted.platformList, 'platform-list 组件已挂载');
+  assert(mounted.guestCard, 'guest-card 组件已挂载');
+
   // 3) 合作内容：披露条（范围要求）
   await openEpisode(mp, 'founder-ep-015');
   state = await pageState(mp);
@@ -134,10 +150,10 @@ async function pageState(mp: MiniProgram): Promise<PageSnapshot> {
     const pages = getCurrentPages();
     const current = pages[pages.length - 1] as unknown as {
       data: { episode: { chapters: Array<{ start_sec: number; title: string }> } };
-      onChapterTap(e: { currentTarget: { dataset: { index: number } } }): void;
+      onChapterSelect(e: { detail: { index: number } }): void;
     };
     const chapter = current.data.episode.chapters[2];
-    current.onChapterTap({ currentTarget: { dataset: { index: 2 } } });
+    current.onChapterSelect({ detail: { index: 2 } });
     return { start: chapter.start_sec, title: chapter.title };
   }) as { start: number; title: string };
   await sleep(1200);
@@ -149,7 +165,7 @@ async function pageState(mp: MiniProgram): Promise<PageSnapshot> {
   );
   assert(state.data.activeChapterIndex === 2, '第 3 章高亮（activeChapterIndex=2）');
   await mp.evaluate(() => {
-    wx.pageScrollTo({ selector: '#chapter-2', duration: 0 });
+    wx.pageScrollTo({ selector: '#chapter-section', duration: 0 });
   });
   await sleep(500);
   await shot(mp, '05-chapter-3-highlight.png');

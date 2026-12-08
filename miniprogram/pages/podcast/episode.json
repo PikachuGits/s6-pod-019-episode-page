@@ -5,8 +5,8 @@
     "t-empty": "tdesign-miniprogram/empty/empty",
     "t-button": "tdesign-miniprogram/button/button",
     "t-tag": "tdesign-miniprogram/tag/tag",
-    "t-cell": "tdesign-miniprogram/cell/cell",
-    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
+    "chapter-list": "/components/chapter-list/chapter-list",
+    "platform-list": "/components/platform-list/platform-list",
     "guest-card": "/components/guest-card/guest-card",
     "referral-button": "/components/referral-button/referral-button",
     "related-list": "/components/related-list/related-list"

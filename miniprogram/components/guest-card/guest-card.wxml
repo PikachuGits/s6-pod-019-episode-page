@@ -1,12 +1,12 @@
 <!-- 占位组件：本单只做展示与事件透传，嘉宾主页由后续工单接入。 -->
-<t-cell
-  id="guest-card"
-  class="card"
-  title="{{guest.name}}"
-  description="{{guest.title}} · {{guest.org}}"
-  hover="{{true}}"
-  bindtap="onTap"
->
-  <t-avatar slot="left-icon" class="avatar" icon="user" shape="circle" size="88rpx" />
-  <t-tag slot="note" theme="primary" variant="light" size="small">本期嘉宾</t-tag>
-</t-cell>
+<view class="card" id="guest-card">
+  <text class="label">本期嘉宾</text>
+  <t-cell
+    title="{{guest.name}}"
+    description="{{guest.title}} · {{guest.org}}"
+    hover="{{true}}"
+    bindtap="onTap"
+  >
+    <t-avatar slot="left-icon" class="avatar" icon="user" shape="circle" size="88rpx" />
+  </t-cell>
+</view>

@@ -36,8 +36,8 @@ interface EpisodePageMethods {
   syncPlayer(state: player.PlayerState): void;
   onToggleIntro(): void;
   onMainPlay(): void;
-  onChapterTap(e: WechatMiniprogram.TouchEvent): void;
-  onCopyPlatform(e: WechatMiniprogram.TouchEvent): void;
+  onChapterSelect(e: WechatMiniprogram.CustomEvent<{ index: number }>): void;
+  onCopyPlatform(e: WechatMiniprogram.CustomEvent<{ url: string }>): void;
   onReferral(): void;
   onRelatedTap(e: RelatedTapEvent): void;
   onBackHome(): void;
@@ -158,8 +158,8 @@ Page<EpisodePageData, EpisodePageMethods>({
     player.toggle(episode, startAt);
   },
 
-  onChapterTap(e) {
-    const index = Number(e.currentTarget.dataset.index);
+  onChapterSelect(e) {
+    const index = Number(e.detail.index);
     const episode = this.data.episode;
     if (!episode || !episode.chapters || !episode.chapters[index]) return;
     const chapter = episode.chapters[index];
@@ -175,7 +175,7 @@ Page<EpisodePageData, EpisodePageMethods>({
   },
 
   onCopyPlatform(e) {
-    const url = e.currentTarget.dataset.url as string | undefined;
+    const url = e.detail && e.detail.url;
     if (!url) return;
     wx.setClipboardData({
       data: url,

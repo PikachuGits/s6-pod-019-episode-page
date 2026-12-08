@@ -1,0 +1,15 @@
+<t-cell-group theme="card">
+  <t-cell
+    wx:for="{{chapters}}"
+    wx:key="start_sec"
+    hover="{{true}}"
+    data-index="{{index}}"
+    bindtap="onTap"
+  >
+    <view slot="left-icon" class="time">
+      <text>{{item.start_text}}</text>
+    </view>
+    <text slot="title" class="title {{activeIndex === index ? 'title--active' : ''}}">{{item.title}}</text>
+    <t-tag wx:if="{{activeIndex === index}}" slot="note" theme="primary" variant="light" size="small">正在播放</t-tag>
+  </t-cell>
+</t-cell-group>

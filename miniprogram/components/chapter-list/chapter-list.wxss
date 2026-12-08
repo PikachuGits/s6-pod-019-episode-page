@@ -1,0 +1,19 @@
+/* 时间列固定宽度，保证各章时间点竖直对齐；slot 内容由本组件样式生效。 */
+.time {
+  display: flex;
+  align-items: center;
+  width: 108rpx;
+  color: #8a9099;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-size: 28rpx;
+  color: #3f4652;
+}
+
+.title--active {
+  color: #1f6feb;
+  font-weight: 600;
+}
