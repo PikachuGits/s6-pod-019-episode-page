@@ -89,6 +89,6 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 
 ## 已知限制
 
-- **未提供录屏**：上一版的 `chapter-3-playback.mp4` 录的是改版前（纯 JS、无 TDesign）的界面，与本次提交不一致，已移除以免误导。审核意见中已说明 AC1「不另外要求录屏」，本版以 `evidence/05-chapter-3-highlight.png` + 运行期断言（`currentTimeSeconds≈420`、`activeChapterIndex=2`）为证；如需录屏可在真实音频接入后用真机补录。
+- **未提供录屏**：上一版的 `chapter-3-playback.mp4` 录的是改版前（纯 JS、无 TDesign）的界面，与本次提交不一致，已移除以免误导。审核意见中已说明 AC1「不另外要求录屏」，本版以 `evidence/05-chapter-3-highlight.png` + 运行期断言（`currentTimeSeconds≈420`、`activeChapterIndex=2`）为证。
 - 自动化取证不使用 `page.$()` / `page.$$()`：本机 devtools 1.06 下这两个方法会挂起不返回，`e2e/capture.ts` 改用 `mp.evaluate` 读页面实例数据 + `wx.pageScrollTo` 定位截图。
 - 真机未验证：当前证据来自微信开发者工具（`touristappid`），真机需替换 appid 后复验 `wx.setClipboardData`、分享面板与 TDesign 组件的样式细节。

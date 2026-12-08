@@ -16,7 +16,7 @@
 
 ## 端到端取证（automator）
 
-命令：`WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`　结果：**13 条断言全部通过**（`automation-log.txt`，末尾 `ALL ASSERTIONS PASSED`）
+命令：`WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`　结果：**12 条断言全部通过**（`automation-log.txt`，末尾 `ALL ASSERTIONS PASSED`）
 
 | 场景 | 断言 | 截图 |
 |---|---|---|
