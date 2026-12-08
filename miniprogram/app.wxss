@@ -1,1 +1,7 @@
-page { background: #f6f7f9; }
+/* TDesign 小程序的 CSS 变量（浅色主题 / 间距），组件内部样式依赖这些变量。 */
+@import 'miniprogram_npm/tdesign-miniprogram/common/style/theme/_index.wxss';
+@import 'miniprogram_npm/tdesign-miniprogram/common/style/theme/_spacer.wxss';
+
+page {
+  background: #f6f7f9;
+}

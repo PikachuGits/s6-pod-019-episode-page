@@ -2,68 +2,93 @@
 
 ClawHunt 工单 **#2649** 的隔离实现：会员端小程序节目详情页，覆盖头图、主播放按钮、节目介绍折叠、章节跳转与高亮、嘉宾卡/引荐/相关推荐占位、其他平台收听、分享与 404 下线页。接口全部使用本仓库内的 mock。
 
+技术栈遵循工单【统一技术约定】：**微信原生 + TypeScript + TDesign 小程序组件**。
+
 ## 目录
 
 ```
-miniprogram/            小程序源码（原生 + 无构建链，devtools 直接可跑）
-  pages/podcast/episode 本单页面（wxml/wxss/js/json）
-  pages/index/          仅用于进入节目页的索引页
-  components/           guest-card / referral-button / related-list 三个独立组件
-  services/api.js       mock 接口（fetchEpisode / listEpisodes）
-  utils/player.js       全局播放器服务（单例）
-  utils/episode-logic.js 纯逻辑（行数估算、折叠判定、章节定位、分享路径）
-  typings/episode.d.ts  接口数据契约（TypeScript 类型）
-tests/                  Node 单测（node:test）
-e2e/capture.js          devtools 自动化取证脚本（miniprogram-automator）
-evidence/               截图与自动化运行日志
+miniprogram/                 小程序根目录（devtools 直接打开仓库根即可）
+  app.ts / app.wxss          应用入口；app.wxss 引入 TDesign 主题变量
+  pages/podcast/episode.ts   本单页面（.ts 源码 + tsc 产出的同名 .js）
+  pages/index/index.ts       仅用于进入节目页的索引页
+  components/                guest-card / referral-button / related-list 三个独立组件（均基于 TDesign 元件）
+  services/api.ts            mock 接口（fetchEpisode / listEpisodes）
+  utils/player.ts            全局播放器服务（单例）
+  utils/episode-logic.ts     纯逻辑（行数估算、折叠判定、章节定位、分享路径）
+  types/models.ts            接口数据契约（Episode / Chapter / PlayInfo / OfflineResponse ...）
+  miniprogram_npm/           TDesign 构建产物（等价于开发者工具「构建 npm」的输出，已随仓库提交）
+tests/                       Node 单测（node:test，13 条，.ts）
+e2e/capture.ts               开发者工具自动化取证脚本（miniprogram-automator）
+evidence/                    截图、断言日志、单测输出与运行报告
 ```
+
+源码是 `.ts`，仓库同时提交 `tsc` 编译产物 `.js`（`npm run build` 可复现），这样开发者工具不需要额外的预编译配置即可直接运行，也便于审核对照源码与产物。
 
 ## 运行与测试
 
 ```bash
 npm install
+npm run build            # tsc -p tsconfig.build.json：miniprogram/**/*.ts -> 同名 .js
+npm run typecheck        # tsc -p tsconfig.json --noEmit：miniprogram / tests / e2e 全量类型检查（0 error）
 npm test                 # 13 条单测：折叠判定、章节定位、分享路径、播放器状态机
+npm run sync:tdesign     # 可选：等价于开发者工具「构建 npm」，重建 miniprogram_npm
 ```
 
 小程序侧用微信开发者工具打开**仓库根目录**（`project.config.json` 已把 `miniprogramRoot` 指向 `miniprogram/`，appid 为 `touristappid`，仅本地调试）：
 
 ```bash
-# 1) 打开项目
-/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project <repo> --port 19610
-# 2) 开启自动化端口
-/Applications/wechatwebdevtools.app/Contents/MacOS/cli auto --project <repo> --auto-port 9421
-# 3) 跑取证脚本（截图 + 断言）
-WS_ENDPOINT=ws://127.0.0.1:9421 npm run e2e
+# 1) 开启自动化端口（会同时打开项目）
+/Applications/wechatwebdevtools.app/Contents/MacOS/cli auto --project <repo> --auto-port 9420 --trust-project
+# 2) 跑取证脚本（截图 + 断言）
+WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 ```
 
 `npm run e2e` 会输出 `evidence/*.png` 与 `evidence/automation-log.txt`，任何一条断言失败即以非零码退出。
+
+## TDesign 组件使用
+
+`miniprogram_npm/tdesign-miniprogram` 为 v1.18.0 的构建产物，页面/组件在 `usingComponents` 中按 `tdesign-miniprogram/<组件>/<组件>` 声明：
+
+| 位置 | TDesign 组件 | 用途 |
+|---|---|---|
+| `pages/podcast/episode.json` | `t-cell` / `t-cell-group` | 章节列表（12 项，`description` 放时间点、`title` slot 渲染章节名并可高亮）、其他平台收听列表（`note` slot 放「复制链接」标签） |
+| 同上 | `t-button` | 主播放/暂停按钮（`icon` 随播放态切换）、「展开全文 / 收起」文字按钮、404 页「返回首页」 |
+| 同上 | `t-tag` | 栏目标签、「合作内容」披露标签、当前章节「正在播放」标签、平台行「复制链接」标签 |
+| 同上 | `t-loading` | 加载态 |
+| 同上 | `t-empty` | 404「节目已下线」空状态 |
+| `components/guest-card` | `t-cell` + `t-avatar` + `t-tag` | 嘉宾卡占位（头像取姓名首字） |
+| `components/related-list` | `t-cell-group` + `t-cell`（`image`） | 相关推荐占位 |
+| `components/referral-button` | `t-button` | 「请平台引荐」占位按钮 |
+| `pages/index/index.json` | `t-cell` / `t-cell-group` / `t-tag` | 索引入口列表 |
 
 ## 验收映射
 
 | 验收标准（原文） | 实现 | 可复现验证 | 证据 |
 |---|---|---|---|
-| 1. 点击第 3 章后从该章 `start_sec` 开始播放，且第 3 章高亮（录屏） | `onChapterTap`：同集 `seek(start_sec)`，异集 `play(episode, start_sec)`；`syncPlayer` 每秒按 `resolveChapterIndex` 更新 `activeChapterIndex` | `npm run e2e` 中断言 `currentTimeSeconds≈420`、`activeChapterIndex===2`；`node --test tests/episode-logic.test.js` 覆盖章节定位 | `evidence/chapter-3-playback.mp4`（录屏：07:00 起播 + 高亮 + 时间推进）、`evidence/05-chapter-3-highlight.png`、`evidence/automation-log.txt` |
+| 1. 点击第 3 章后从该章 `start_sec` 开始播放，且第 3 章高亮（录屏） | `onChapterTap`：同集 `seek(start_sec)`，异集 `play(episode, start_sec)`；`syncPlayer` 每秒按 `resolveChapterIndex` 更新 `activeChapterIndex`，并给该章 `t-cell` 挂「正在播放」`t-tag` | `npm run e2e` 断言 `currentTimeSeconds≈420`、`activeChapterIndex===2`；单测覆盖章节定位 | `evidence/05-chapter-3-highlight.png`、`evidence/automation-log.txt` |
 | 2. 节目介绍超过 8 行时折叠，点「展开」后显示全文（前后截图） | `measureIntro` 先量真实渲染高度，失败时用 `estimateLines` 兜底；`.intro.collapsed` 限制 `max-height: 352rpx`（8×44rpx） | `npm run e2e` 断言默认 `introCollapsed===true`、点击后为 `false`；单测覆盖 8 行边界 | `evidence/01-normal-collapsed.png`、`evidence/02-normal-expanded.png` |
-| 3. mock 返回 404 时显示「节目已下线」页（截图） | `api.fetchEpisode` 对未知 slug 返回 `{status:404}`，页面 `isOffline` 分支渲染下线页 | `npm run e2e` 打开 `founder-ep-099` 断言 `offline===true` | `evidence/04-offline.png` |
-| 4. 分享路径包含 slug 与 `from=share`（单元测试） | `onShareAppMessage` 调 `buildSharePath(slug,'share')` | `tests/episode-logic.test.js` 精确断言字符串；e2e 另做运行期复核 | `evidence/automation-log.txt` |
+| 3. mock 返回 404 时显示「节目已下线」页（截图） | `api.fetchEpisode` 对未知 slug 返回 `{status:404}`，页面 `isOffline` 分支渲染 `t-empty` 下线页 | `npm run e2e` 打开 `founder-ep-099` 断言 `offline===true` | `evidence/04-offline.png` |
+| 4. 分享路径包含 slug 与 `from=share`（单元测试） | `onShareAppMessage` 调 `buildSharePath(slug,'share')` | `tests/episode-logic.test.ts` 精确断言字符串；e2e 另做运行期复核 | `evidence/automation-log.txt` |
 
 范围附加项（非 AC，但需求正文要求）：
 
-- 合作内容披露条：`is_sponsored` + `sponsor_disclosure` → `evidence/03-sponsored-disclosure.png`。
+- 合作内容披露条：`is_sponsored` + `sponsor_disclosure` → `t-tag` + 文案，见 `evidence/03-sponsored-disclosure.png`。
 - 两种 play 类型：`self_hosted` 走全局播放器；`external_embed` 复制链接并提示（小程序不能拉起外部 App），见 `founder-ep-015`。
 - 嘉宾卡、请平台引荐、相关推荐：三个独立组件，本单只放占位与传参（`guest` / `cta` / `items`），事件向上抛。
 - 其他平台收听：列出平台名，点击复制链接并 toast。
+- TDesign 渲染证据：`evidence/06-tdesign-platforms.png`（嘉宾卡 `t-cell`+`t-avatar`、相关推荐 `t-cell`、平台列表 `t-cell`+`t-tag`）。
 
 ## 实现说明与边界
 
-- **播放进度是模拟的**：mock 没有音频文件，`utils/player.js` 用 250ms 定时器推进进度，对外接口与 `InnerAudioContext` 一致。接入真实音频只需把 `_tick` 换成 `audio.onTimeUpdate`，页面代码不改。
+- **TypeScript**：`miniprogram/` 下页面、组件、utils、services、types 全部为 `.ts` 源码，`tsconfig.json` 覆盖 miniprogram / tests / e2e 的类型检查；`npm run build` 用 `tsconfig.build.json` 产出同名 `.js`（已提交）。页面用 `Page<TData, TCustom>`、组件用 `Component<TData, TProps, TMethods>` 声明实例类型，`this.data`/`this.setData` 都有类型约束。
+- **播放进度是模拟的**：mock 没有音频文件，`utils/player.ts` 用 250ms 定时器推进进度，对外接口与 `InnerAudioContext` 一致。接入真实音频只需把定时器换成 `audio.onTimeUpdate`，页面代码不改。
 - **折叠判定双重保障**：优先用 `createSelectorQuery` 的真实高度（`line-height: 44rpx`），量不到时用 `estimateLines`（CJK 1 字宽 / ASCII 0.55 字宽、每行 18 字）兜底；两条路径都有单测。
-- **TypeScript 约定**：本单交付原生 JS + `typings/episode.d.ts` 数据契约，未引入 TS 构建链（devtools 免编译即可跑）。若接入统一构建，把 `episode.js` 按 `.d.ts` 迁移即可。
-- **对接点**：`services/api.js` 的 `fetchEpisode(slug)` 换成 `wx.request GET /api/mini/podcast/episodes/{slug}`，返回体结构不变；404 时接口返回 HTTP 404 或 `{status:404}`。依赖 S3-MINI（会员小程序 v1）的全局播放器时，把 `utils/player.js` 替换为其导出即可。
+- **对接点**：`services/api.ts` 的 `fetchEpisode(slug)` 换成 `wx.request GET /api/mini/podcast/episodes/{slug}`，返回体结构不变；404 时接口返回 HTTP 404 或 `{status:404}`。依赖 S3-MINI（会员小程序 v1）的全局播放器时，把 `utils/player.ts` 替换为其导出即可。
 - **数据**：全部为虚构数据（人名、机构、链接均为 `example.invalid`），不含真实个人信息或客户名称。
-- **无第三方 SDK**：不引入任何会向境外发送数据的 SDK；`other_platforms` 只做复制链接，不发起网络请求。
+- **无第三方 SDK**：只引入 TDesign 小程序组件库（腾讯开源，本地 npm 产物），不发起任何跨境数据请求；`other_platforms` 只做复制链接。
 
 ## 已知限制
 
-- **录屏为屏幕录制后裁剪**：`evidence/chapter-3-playback.mp4` 用 macOS `screencapture -v` 录制开发者工具窗口，再裁剪到手机屏幕区域（12s，含点第 3 章、07:00 起播、章节高亮与时间推进）。devtools 的 `captureScreenshot` 接口在 `touristappid` 下连续调用会返回同一缓存帧，所以截图仍只用于静态状态。
-- 真机未验证：当前证据来自微信开发者工具（`touristappid`），真机需替换 appid 后复验 `wx.setClipboardData` 与分享面板表现。
+- **未提供录屏**：上一版的 `chapter-3-playback.mp4` 录的是改版前（纯 JS、无 TDesign）的界面，与本次提交不一致，已移除以免误导。审核意见中已说明 AC1「不另外要求录屏」，本版以 `evidence/05-chapter-3-highlight.png` + 运行期断言（`currentTimeSeconds≈420`、`activeChapterIndex=2`）为证；如需录屏可在真实音频接入后用真机补录。
+- 自动化取证不使用 `page.$()` / `page.$$()`：本机 devtools 1.06 下这两个方法会挂起不返回，`e2e/capture.ts` 改用 `mp.evaluate` 读页面实例数据 + `wx.pageScrollTo` 定位截图。
+- 真机未验证：当前证据来自微信开发者工具（`touristappid`），真机需替换 appid 后复验 `wx.setClipboardData`、分享面板与 TDesign 组件的样式细节。

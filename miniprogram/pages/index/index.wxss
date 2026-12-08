@@ -1,6 +1,9 @@
-.list { padding: 24rpx 32rpx; }
-.hint { color: #8a9099; font-size: 22rpx; margin-bottom: 16rpx; }
-.item { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 16rpx; display: flex; flex-direction: column; }
-.item-title { font-size: 28rpx; color: #1f2329; }
-.item-slug { margin-top: 8rpx; font-size: 22rpx; color: #8a9099; }
-.offline .item-title { color: #b42318; }
+.list {
+  padding: 24rpx 32rpx;
+}
+
+.hint {
+  color: #8a9099;
+  font-size: 22rpx;
+  margin-bottom: 16rpx;
+}

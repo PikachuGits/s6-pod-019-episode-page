@@ -1,0 +1,4 @@
+
+> s6-pod-019-episode-page@1.0.0 typecheck
+> tsc -p tsconfig.json
+

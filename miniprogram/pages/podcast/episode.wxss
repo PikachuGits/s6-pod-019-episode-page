@@ -13,39 +13,15 @@ page {
   padding: 0 48rpx;
 }
 
-.state-text {
-  color: #8a9099;
-  font-size: 28rpx;
-}
-
-.offline-badge {
-  width: 96rpx;
-  height: 96rpx;
-  line-height: 96rpx;
-  text-align: center;
-  border-radius: 50%;
-  background: #e8ebf0;
-  color: #6b7280;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
-.offline-title {
-  margin-top: 32rpx;
-  font-size: 36rpx;
-  font-weight: 600;
-}
-
 .offline-desc {
-  margin-top: 12rpx;
+  margin-top: 16rpx;
   color: #8a9099;
   font-size: 26rpx;
 }
 
 .offline-btn {
   margin-top: 40rpx;
-  background: #1f6feb;
-  color: #fff;
+  display: inline-block;
 }
 
 .page {
@@ -74,12 +50,9 @@ page {
   min-width: 0;
 }
 
-.column {
-  font-size: 22rpx;
-  color: #1f6feb;
-  background: #eaf2ff;
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
+/* t-tag / t-button 是自定义组件，host 默认是块级，这里显式改成行内块以贴合版式。 */
+.column-tag {
+  display: inline-block;
   align-self: flex-start;
 }
 
@@ -112,9 +85,12 @@ page {
   background: #fff7e6;
   border: 1rpx solid #ffe1a8;
   border-radius: 12rpx;
+  display: flex;
+  align-items: flex-start;
 }
 
 .disclosure-text {
+  margin-left: 12rpx;
   color: #8a5a00;
   font-size: 24rpx;
   line-height: 34rpx;
@@ -130,26 +106,8 @@ page {
 }
 
 .play-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 168rpx;
-  height: 72rpx;
-  padding: 0;
-  margin: 0;
-  border-radius: 36rpx;
-  background: #1f6feb;
-  color: #fff;
-  font-size: 26rpx;
-}
-
-.play-icon {
-  margin-right: 10rpx;
-  font-size: 24rpx;
-}
-
-.play-label {
-  font-size: 26rpx;
+  flex: none;
+  width: 200rpx;
 }
 
 .progress-wrap {
@@ -197,6 +155,18 @@ page {
   font-weight: 600;
 }
 
+.section-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 24rpx 32rpx 12rpx;
+}
+
+.section-note {
+  color: #8a9099;
+  font-size: 22rpx;
+}
+
 .intro {
   margin-top: 16rpx;
   position: relative;
@@ -226,72 +196,19 @@ page {
 
 .intro-toggle {
   margin-top: 12rpx;
-  color: #1f6feb;
-  font-size: 26rpx;
   text-align: center;
 }
 
-.chapters {
-  margin-top: 8rpx;
-}
-
-.chapter {
-  display: flex;
-  align-items: center;
-  padding: 20rpx 12rpx;
-  border-bottom: 1rpx solid #f0f2f5;
-}
-
-.chapter:last-child {
-  border-bottom: none;
-}
-
-.chapter-time {
-  width: 104rpx;
-  flex: none;
-  color: #8a9099;
-  font-size: 24rpx;
-  font-variant-numeric: tabular-nums;
+.intro-btn {
+  display: inline-block;
 }
 
 .chapter-title {
-  flex: 1;
   font-size: 28rpx;
   color: #3f4652;
 }
 
-.chapter.active {
-  background: #eaf2ff;
-  border-radius: 12rpx;
-}
-
-.chapter.active .chapter-time,
-.chapter.active .chapter-title {
+.chapter-title--active {
   color: #1f6feb;
   font-weight: 600;
-}
-
-.platforms {
-  margin-top: 8rpx;
-}
-
-.platform {
-  display: flex;
-  justify-content: space-between;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid #f0f2f5;
-}
-
-.platform:last-child {
-  border-bottom: none;
-}
-
-.platform-name {
-  font-size: 28rpx;
-  color: #3f4652;
-}
-
-.platform-copy {
-  color: #1f6feb;
-  font-size: 26rpx;
 }

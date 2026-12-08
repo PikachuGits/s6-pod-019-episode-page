@@ -1,8 +1,14 @@
-<view class="card" id="related-list">
-  <text class="label">相关推荐</text>
-  <view wx:for="{{items}}" wx:key="slug" class="row" data-slug="{{item.slug}}" bindtap="onTap">
-    <view class="thumb"></view>
-    <text class="row-title">{{item.title}}</text>
-  </view>
-  <view wx:if="{{items.length === 0}}" class="empty">暂无推荐</view>
-</view>
+<!-- 占位组件：只渲染传入的相关推荐列表并上抛 slug。 -->
+<t-cell-group id="related-list" class="card" theme="card" title="相关推荐">
+  <t-cell
+    wx:for="{{items}}"
+    wx:key="slug"
+    image="{{item.cover_url}}"
+    title="{{item.title}}"
+    hover="{{true}}"
+    arrow="{{true}}"
+    data-slug="{{item.slug}}"
+    bindtap="onTap"
+  />
+</t-cell-group>
+<view wx:if="{{items.length === 0}}" class="empty">暂无推荐</view>

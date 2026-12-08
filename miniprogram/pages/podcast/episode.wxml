@@ -1,19 +1,18 @@
-<view wx:if="{{loading}}" class="state">
-  <text class="state-text">加载中…</text>
+<view wx:if="{{loading}}" class="state" id="loading-state">
+  <t-loading theme="circular" size="64rpx" text="加载中…" />
 </view>
 
 <view wx:elif="{{offline}}" class="state offline" id="offline-page">
-  <view class="offline-badge">404</view>
-  <text class="offline-title">节目已下线</text>
-  <text class="offline-desc">该节目可能已下架或链接已失效。</text>
-  <button class="offline-btn" size="mini" bindtap="onBackHome">返回首页</button>
+  <t-empty icon="error-circle" description="节目已下线" />
+  <text class="offline-desc" id="offline-desc">该节目可能已下架或链接已失效。</text>
+  <t-button class="offline-btn" theme="primary" variant="outline" size="small" bindtap="onBackHome">返回首页</t-button>
 </view>
 
 <view wx:else class="page">
   <view class="hero" id="hero">
     <image class="cover" src="{{episode.cover_url}}" mode="aspectFill" />
     <view class="hero-meta">
-      <text class="column">{{episode.column}}</text>
+      <t-tag class="column-tag" theme="primary" variant="light" size="small">{{episode.column}}</t-tag>
       <text class="title" id="episode-title">{{episode.title}}</text>
       <view class="meta-row">
         <text class="meta">{{episode.published_at}}</text>
@@ -24,14 +23,21 @@
   </view>
 
   <view wx:if="{{disclosureVisible}}" class="disclosure" id="disclosure-bar">
+    <t-tag theme="warning" variant="light" size="small">合作内容</t-tag>
     <text class="disclosure-text">{{episode.sponsor_disclosure}}</text>
   </view>
 
   <view class="player" id="player">
-    <button class="play-btn" id="main-play" bindtap="onMainPlay">
-      <text class="play-icon">{{playing ? '❚❚' : '▶'}}</text>
-      <text class="play-label">{{playing ? '暂停' : (isCurrentEpisode ? '继续播放' : '播放')}}</text>
-    </button>
+    <t-button
+      id="main-play"
+      class="play-btn"
+      theme="primary"
+      size="large"
+      shape="round"
+      block="{{true}}"
+      icon="{{playing ? 'pause' : 'play-circle'}}"
+      bindtap="onMainPlay"
+    >{{playing ? '暂停' : (isCurrentEpisode ? '继续播放' : '播放')}}</t-button>
     <view class="progress-wrap" wx:if="{{episode.play.type !== 'external_embed'}}">
       <view class="progress-bar">
         <view class="progress-inner" style="width: {{progress}}%"></view>
@@ -53,27 +59,29 @@
         <rich-text nodes="{{episode.intro_nodes}}"></rich-text>
       </view>
     </view>
-    <view wx:if="{{introExpandable}}" class="intro-toggle" id="intro-toggle" bindtap="onToggleIntro">
-      <text>{{introCollapsed ? '展开' : '收起'}}</text>
+    <view wx:if="{{introExpandable}}" class="intro-toggle" id="intro-toggle">
+      <t-button class="intro-btn" theme="primary" variant="text" size="small" bindtap="onToggleIntro">{{introCollapsed ? '展开全文' : '收起'}}</t-button>
     </view>
   </view>
 
-  <view class="section" id="chapter-section">
+  <view class="section-title-row" id="chapter-section">
     <text class="section-title">章节</text>
-    <view class="chapters">
-      <view
-        wx:for="{{episode.chapters}}"
-        wx:key="start_sec"
-        class="chapter {{activeChapterIndex === index ? 'active' : ''}}"
-        data-index="{{index}}"
-        id="chapter-{{index}}"
-        bindtap="onChapterTap"
-      >
-        <text class="chapter-time">{{item.start_text}}</text>
-        <text class="chapter-title">{{item.title}}</text>
-      </view>
-    </view>
+    <text class="section-note">共 {{episode.chapters.length}} 章</text>
   </view>
+  <t-cell-group theme="card">
+    <t-cell
+      wx:for="{{episode.chapters}}"
+      wx:key="start_sec"
+      id="chapter-{{index}}"
+      description="{{item.start_text}}"
+      hover="{{true}}"
+      data-index="{{index}}"
+      bindtap="onChapterTap"
+    >
+      <text slot="title" class="chapter-title {{activeChapterIndex === index ? 'chapter-title--active' : ''}}">{{item.title}}</text>
+      <t-tag wx:if="{{activeChapterIndex === index}}" slot="note" theme="primary" variant="light" size="small">正在播放</t-tag>
+    </t-cell>
+  </t-cell-group>
 
   <guest-card guest="{{episode.guest}}" />
 
@@ -81,19 +89,20 @@
 
   <related-list items="{{episode.related}}" bind:open="onRelatedTap" />
 
-  <view class="section" id="other-platforms">
+  <view class="section-title-row" id="other-platforms">
     <text class="section-title">在其他平台收听</text>
-    <view class="platforms">
-      <view
-        wx:for="{{episode.other_platforms}}"
-        wx:key="name"
-        class="platform"
-        data-url="{{item.url}}"
-        bindtap="onCopyPlatform"
-      >
-        <text class="platform-name">{{item.name}}</text>
-        <text class="platform-copy">复制链接</text>
-      </view>
-    </view>
   </view>
+  <t-cell-group theme="card">
+    <t-cell
+      wx:for="{{episode.other_platforms}}"
+      wx:key="name"
+      title="{{item.name}}"
+      hover="{{true}}"
+      arrow="{{true}}"
+      data-url="{{item.url}}"
+      bindtap="onCopyPlatform"
+    >
+      <t-tag slot="note" theme="primary" variant="light" size="small">复制链接</t-tag>
+    </t-cell>
+  </t-cell-group>
 </view>

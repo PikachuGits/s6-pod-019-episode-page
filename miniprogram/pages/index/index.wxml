@@ -1,11 +1,18 @@
 <view class="list">
   <view class="hint">mock 数据 · 仅用于本单验收</view>
-  <view wx:for="{{episodes}}" wx:key="slug" class="item" data-slug="{{item.slug}}" bindtap="openEpisode">
-    <text class="item-title">{{item.title}}</text>
-    <text class="item-slug">{{item.slug}}</text>
-  </view>
-  <view class="item offline" bindtap="openOfflineDemo">
-    <text class="item-title">404 演示（已下线）</text>
-    <text class="item-slug">founder-ep-099</text>
-  </view>
+  <t-cell-group theme="card">
+    <t-cell
+      wx:for="{{episodes}}"
+      wx:key="slug"
+      title="{{item.title}}"
+      description="{{item.slug}}"
+      hover="{{true}}"
+      arrow="{{true}}"
+      data-slug="{{item.slug}}"
+      bindtap="openEpisode"
+    />
+    <t-cell title="404 演示（已下线）" description="founder-ep-099" hover="{{true}}" arrow="{{true}}" bindtap="openOfflineDemo">
+      <t-tag slot="note" theme="danger" variant="light" size="small">已下线</t-tag>
+    </t-cell>
+  </t-cell-group>
 </view>

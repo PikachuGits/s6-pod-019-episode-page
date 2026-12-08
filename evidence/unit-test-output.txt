@@ -1,84 +1,84 @@
 
 > s6-pod-019-episode-page@1.0.0 test
-> node --test --test-force-exit tests/*.test.js
+> tsx --test tests/*.test.ts
 
 TAP version 13
 # Subtest: nodesToText 递归取纯文本
 ok 1 - nodesToText 递归取纯文本
   ---
-  duration_ms: 0.39625
+  duration_ms: 0.375209
   type: 'test'
   ...
 # Subtest: estimateLines：短文本 1 行，长文本多行
 ok 2 - estimateLines：短文本 1 行，长文本多行
   ---
-  duration_ms: 0.17475
+  duration_ms: 0.173834
   type: 'test'
   ...
 # Subtest: shouldCollapse：超过 8 行折叠，8 行及以内不折叠
 ok 3 - shouldCollapse：超过 8 行折叠，8 行及以内不折叠
   ---
-  duration_ms: 0.057959
+  duration_ms: 0.078875
   type: 'test'
   ...
 # Subtest: buildSharePath 带 slug 与 from=share（AC4）
 ok 4 - buildSharePath 带 slug 与 from=share（AC4）
   ---
-  duration_ms: 0.053208
+  duration_ms: 0.064084
   type: 'test'
   ...
 # Subtest: resolveChapterIndex：按 start_sec 定位章节
 ok 5 - resolveChapterIndex：按 start_sec 定位章节
   ---
-  duration_ms: 0.11125
+  duration_ms: 0.077417
   type: 'test'
   ...
 # Subtest: formatTime：mm:ss 与 h:mm:ss
 ok 6 - formatTime：mm:ss 与 h:mm:ss
   ---
-  duration_ms: 0.0625
+  duration_ms: 0.071833
   type: 'test'
   ...
 # Subtest: progressPercent：夹在 0–100 之间
 ok 7 - progressPercent：夹在 0–100 之间
   ---
-  duration_ms: 0.085458
+  duration_ms: 0.091292
   type: 'test'
   ...
 # Subtest: isOffline：空、404、offline 均判定为下线
 ok 8 - isOffline：空、404、offline 均判定为下线
   ---
-  duration_ms: 0.364917
+  duration_ms: 0.052625
   type: 'test'
   ...
 # Subtest: play 从指定章节开始并进入播放态
 ok 9 - play 从指定章节开始并进入播放态
   ---
-  duration_ms: 0.425916
+  duration_ms: 0.6825
   type: 'test'
   ...
 # Subtest: seek 不改变播放状态且夹在 0–duration
 ok 10 - seek 不改变播放状态且夹在 0–duration
   ---
-  duration_ms: 0.08225
+  duration_ms: 0.138375
   type: 'test'
   ...
 # Subtest: toggle：播放中再点变暂停，暂停时再点继续
 ok 11 - toggle：播放中再点变暂停，暂停时再点继续
   ---
-  duration_ms: 0.109917
+  duration_ms: 0.079959
   type: 'test'
   ...
 # Subtest: subscribe 立即推送一次快照并可退订
 ok 12 - subscribe 立即推送一次快照并可退订
   ---
-  duration_ms: 0.300417
+  duration_ms: 0.32125
   type: 'test'
   ...
 # Subtest: play 新的一集会重置进度
 ok 13 - play 新的一集会重置进度
   ---
-  duration_ms: 0.127041
+  duration_ms: 0.0635
   type: 'test'
   ...
 1..13
@@ -89,4 +89,4 @@ ok 13 - play 新的一集会重置进度
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 45.511125
+# duration_ms 79.24925

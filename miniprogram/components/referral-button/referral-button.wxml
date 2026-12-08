@@ -1,1 +1,10 @@
-<button class="cta" id="referral-button" bindtap="onTap">{{cta}}</button>
+<!-- 占位组件：引荐流程由后续工单接入，本单只抛事件。 -->
+<t-button
+  class="cta"
+  id="referral-button"
+  theme="primary"
+  variant="outline"
+  size="large"
+  block
+  bindtap="onTap"
+>{{cta}}</t-button>
